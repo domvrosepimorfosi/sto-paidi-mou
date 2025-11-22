@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Στο παιδί μου - Μανόλης Αναγνωστάκης</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+            align-items: flex-start;
+        }
+
+        .image-area {
+            flex: 1;
+            min-width: 250px;
+            max-width: 380px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-frame {
+            background: white;
+            padding: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box; 
+            min-height: 200px; /* Για να μη εξαφανίζεται το πλαίσιο όταν τελειώσει το παιχνίδι */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .verses-area {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #verses-list {
+             display: flex;
+             flex-direction: column;
+             gap: 10px;
+        }
+
+        button.verse-btn {
+            background-color: white;
+            border: 2px solid #bdc3c7;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            color: #2c3e50;
+        }
+
+        button.verse-btn:hover:not(:disabled) {
+            background-color: #eaf2f8;
+            border-color: #3498db;
+        }
+
+        /* Στυλ για τους σωστούς στίχους (παραμένουν πράσινοι) */
+        button.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            font-weight: bold;
+            cursor: default; /* Δεν δείχνει χεράκι */
+        }
+
+        button.wrong {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            animation: shake 0.5s;
+        }
+
+        #next-btn {
+            margin-top: 30px;
+            padding: 15px 24px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        #next-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #next-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .completion-message {
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .verses-area {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Στο παιδί μου - Μανόλης Αναγνωστάκης</h1>
+
+    <div class="game-container">
+        <div class="image-area">
+            <div class="image-frame" id="image-container">
+                <img id="quiz-image" src="" alt="Εικόνα κουίζ">
+            </div>
+        </div>
+
+        <div class="verses-area">
+            <div id="verses-list">
+                </div>
+
+            <button id="next-btn" onclick="loadRandomImage()">Επόμενη Εικόνα</button>
+        </div>
+    </div>
+
+    <script>
+        const verses = [
+            "Στο παιδί μου δεν άρεσαν ποτέ τα παραμύθια",
+            "Και του μιλούσανε για Δράκους και για το πιστό σκυλί",
+            "Για τα ταξίδια της Πεντάμορφης και για τον άγριο λύκο",
+            "Μα στο παιδί μου δεν άρεσαν ποτέ τα παραμύθια",
+            "Τώρα, τα βράδια, κάθομαι και του μιλώ",
+            "Λέω το σκύλο σκύλο, το λύκο λύκο, το σκοτάδι σκοτάδι,",
+            "Του δείχνω με το χέρι τους κακούς, του μαθαίνω",
+            "Ονόματα σαν προσευχές, του τραγουδώ τους νεκρούς μας.",
+            "Α, φτάνει πια! Πρέπει να λέμε την αλήθεια στα παιδιά."
+        ];
+
+        let currentImageIndex = 0;
+        let isRoundSolved = false;
+        // Λίστα για να θυμόμαστε ποιες εικόνες/στίχοι έχουν βρεθεί (indices 1-9)
+        let solvedIndices = []; 
+
+        function init() {
+            const container = document.getElementById('verses-list');
+            verses.forEach((verse, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'verse-btn';
+                btn.textContent = verse;
+                btn.id = `verse-btn-${index + 1}`; // ID για να το βρίσκουμε εύκολα
+                btn.onclick = () => checkAnswer(index + 1, btn);
+                container.appendChild(btn);
+            });
+            loadRandomImage();
+        }
+
+        function loadRandomImage() {
+            // 1. Βρίσκουμε ποιες εικόνες είναι διαθέσιμες (δεν έχουν λυθεί)
+            let availableImages = [];
+            for (let i = 1; i <= 9; i++) {
+                if (!solvedIndices.includes(i)) {
+                    availableImages.push(i);
+                }
+            }
+
+            // 2. Αν δεν υπάρχουν άλλες εικόνες, τέλος παιχνιδιού
+            if (availableImages.length === 0) {
+                document.getElementById('image-container').innerHTML = '<div class="completion-message">Μπράβο!<br>Ολοκληρώσατε το ποίημα!</div>';
+                document.getElementById('next-btn').disabled = true;
+                document.getElementById('next-btn').textContent = "Τέλος";
+                return;
+            }
+
+            // 3. Επαναφορά κουμπιών (καθαρίζουμε ΜΟΝΟ τα λάθη, κρατάμε τα σωστά)
+            const buttons = document.querySelectorAll('.verse-btn');
+            buttons.forEach((btn, index) => {
+                // Αν αυτός ο στίχος έχει βρεθεί (είναι στη λίστα solvedIndices)
+                if (solvedIndices.includes(index + 1)) {
+                    btn.className = 'verse-btn correct';
+                    btn.disabled = true; // Απενεργοποιημένο
+                } else {
+                    // Αν δεν έχει βρεθεί, επαναφορά στην αρχική κατάσταση
+                    btn.className = 'verse-btn';
+                    btn.disabled = false;
+                }
+            });
+
+            isRoundSolved = false;
+
+            // 4. Επιλογή τυχαίας εικόνας από τις διαθέσιμες
+            // Προσπαθούμε να μην επιλέξουμε την ίδια με πριν, εκτός αν έχει μείνει μόνο μία
+            let newIndex;
+            if (availableImages.length === 1) {
+                newIndex = availableImages[0];
+            } else {
+                do {
+                    const randomIndex = Math.floor(Math.random() * availableImages.length);
+                    newIndex = availableImages[randomIndex];
+                } while (newIndex === currentImageIndex);
+            }
+
+            currentImageIndex = newIndex;
+            document.getElementById('quiz-image').src = `${currentImageIndex}.png`;
+        }
+
+        function checkAnswer(verseIndex, btnElement) {
+            if (isRoundSolved) return; // Αν βρέθηκε σε αυτόν τον γύρο, σταματάμε
+
+            // Αν ο χρήστης πατήσει κουμπί που είναι ήδη "λυμένο" (αν και είναι disabled, καλό είναι να υπάρχει έλεγχος)
+            if (solvedIndices.includes(verseIndex)) return;
+
+            if (verseIndex === currentImageIndex) {
+                // Σωστή απάντηση
+                btnElement.classList.add('correct');
+                isRoundSolved = true;
+                
+                // Αποθήκευση στη λίστα των λυμένων
+                solvedIndices.push(verseIndex);
+
+                // Απενεργοποίηση των άλλων κουμπιών για αυτόν τον γύρο
+                const buttons = document.querySelectorAll('.verse-btn');
+                buttons.forEach(b => {
+                     b.disabled = true;
+                });
+                
+            } else {
+                // Λάθος απάντηση
+                btnElement.classList.add('wrong');
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
